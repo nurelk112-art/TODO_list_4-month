@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToDo App</title>
+    <style>
+        body {
+            font-family: -apple-system, sans-serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f7f6;
+        }
+
+        nav {
+            margin-bottom: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        nav a {
+            margin-right: 15px;
+            text-decoration: none;
+            color: #007bff;
+            font-weight: 500;
+        }
+
+        .form-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .progress-container {
+            margin: 15px 0;
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        .task-card {
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border-left: 5px solid #ccc;
+        }
+
+        .task-card.completed {
+            border-left-color: #28a745;
+        }
+
+        .task-card.pending {
+            border-left-color: #ffc107;
+        }
+
+        .btn {
+            text-decoration: none;
+            font-size: 0.9rem;
+            margin-right: 10px;
+            padding: 5px 10px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .btn-edit {
+            background: #eee;
+            color: #333;
+        }
+
+        .btn-delete {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .action-link {
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        button[type="submit"] {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <a href="{% url 'task_list' %}">Все задачи 🏠</a>
+        <a href="{% url 'completed_tasks' %}">Выполненные ✅</a>
+        <a href="{% url 'uncompleted_tasks' %}">Невыполненные ⏳</a>
+    </nav>
+
+    <section class="form-section">
+        <h1>ToDo App</h1>
+
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">➕ Добавить задачу</button>
+        </form>
+
+        <div class="progress-container">
+            Прогресс выполнения: {{ progress }}%
+            <div style="background: #eee; height: 10px; border-radius: 5px; margin-top: 5px;">
+                <div style="background: #28a745; width: {{ progress }}%; height: 100%; border-radius: 5px;"></div>
+            </div>
+        </div>
+    </section>
+
+    <hr>
+
+    <h2>Список дел</h2>
+
+    {% for task in tasks %}
+        <div class="task-card {% if task.is_completed %}completed{% else %}pending{% endif %}">
+
+            <h3 style="margin-top: 0;">{{ task.title }}</h3>
+
+            <!-- ⏱ ВРЕМЯ СОЗДАНИЯ -->
+            <p><small>🕒 Создано: {{ task.created_at|date:"d.m.Y H:i" }}</small></p>
+
+            {% if task.is_completed %}
+
+                <p>Статус: <strong>Выполнено ✅</strong></p>
+
+                <p>
+                    <small style="color: #666;">
+                        🕒 Завершено: {{ task.completed_at|date:"d.m.Y H:i" }}
+                    </small>
+                </p>
+
+                <p>
+                    ⏱ Время выполнения: {{ task.execution_time }}
+                </p>
+
+                <a href="{% url 'uncomplete_task' task.id %}" class="action-link" style="color: #e67e22;">
+                    Вернуть задачу ↩️
+                </a>
+
+            {% else %}
+                <p>Статус: <strong>В процессе ❌</strong></p>
+
+                <a href="{% url 'complete_task' task.id %}" class="action-link" style="color: #28a745;">
+                    Завершить задачу ✔️
+                </a>
+            {% endif %}
+
+            <div style="margin-top: 15px; padding-top: 10px; border-top: 1px solid #eee;">
+                <a href="{% url 'update_task' task.id %}" class="btn btn-edit">Редактировать</a>
+                <a href="{% url 'delete_task' task.id %}" class="btn btn-delete">Удалить</a>
+            </div>
+
+        </div>
+
+    {% empty %}
+        <p>Задач нет. Отдыхайте!</p>
+    {% endfor %}
+
+</body>
+</html>
